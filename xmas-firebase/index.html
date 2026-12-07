@@ -1,0 +1,314 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Family Christmas Planner</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Mountains+of+Christmas:wght@700&family=Nunito:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE occasion: warm, silly, family
+   IDEA a strand of Christmas lights; each answer lights a bulb, the plan is the family's tally sheet
+   PICTURE pine-green band with falling snow and a full-width garland of bulbs
+   COLOUR pine #0f4a33 ground band, candy red #d62839, gold #f4b41a, white page; night #0a1712
+   TYPE Mountains of Christmas 700 + Nunito
+   LAYOUT band on top with title, tabs, garland; one calm card column below; plan as tally rows */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0a1712);--ink:light-dark(#14231c,#eef4ef);--soft:light-dark(#5b6b62,#a9bdb1);--pine:#0f4a33;--red:#d62839;--gold:#f4b41a;--panel:light-dark(#f3f7f4,#13251d);--line:light-dark(#d5e1d9,#24392f)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:17px/1.55 Nunito,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Mountains of Christmas",Georgia,serif;line-height:1.05;letter-spacing:-.01em;margin:0;text-wrap:balance}
+button{font:inherit;cursor:pointer}
+button:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.wrap{max-width:760px;margin:0 auto;padding:0 max(16px,4vw)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.top{position:relative;background:var(--pine);color:#fff;overflow:hidden;padding-top:clamp(24px,4vw,44px)}
+:root[data-theme=dark] .top{background:#0c3324}
+.top h1{font-size:clamp(38px,6.5vw,60px)}
+.top p{margin:8px 0 18px;color:#d7eadf;max-width:56ch}
+.tabs{display:flex;flex-wrap:wrap;gap:8px;position:relative;z-index:2}
+.tab{min-height:44px;padding:8px 18px;border-radius:999px;border:2px solid rgba(255,255,255,.5);background:transparent;color:#fff;font-weight:800}
+.tab[aria-selected=true]{background:#fff;color:var(--pine);border-color:#fff}
+.lights{position:relative;height:96px;margin-top:10px;z-index:2}
+.lights svg{position:absolute;inset:0;width:100%;height:100%}
+.snow{position:absolute;inset:0;pointer-events:none;z-index:1}
+.snow i{position:absolute;top:-10px;width:6px;height:6px;border-radius:50%;background:#fff;opacity:.7;animation:fall linear infinite}
+@keyframes fall{to{transform:translateY(420px)}}
+.ground{height:22px;background:var(--bg);border-radius:50% 50% 0 0/100% 100% 0 0;margin:0 -10%;position:relative;z-index:2}
+</style>
+<header class="top">
+  <div class="snow" id="snow"></div>
+  <div class="wrap" style="position:relative;z-index:2">
+    <h1>201 Family Christmas</h1>
+    <p>Santa Clause is coming to town and it's time to get down. Every answer lights a bulb.</p>
+    <div class="tabs" role="tablist">
+      <button class="tab" role="tab" id="t-quiz" aria-selected="true">My answers</button>
+      <button class="tab" role="tab" id="t-plan" aria-selected="false">The family plan <span id="count"></span></button>
+    </div>
+  </div>
+  <div class="lights" id="lights" aria-hidden="true"><svg id="lsvg"></svg></div>
+  <div class="ground"></div>
+</header>
+
+<style>
+main{padding:8px 0 64px}
+.status{font-size:14px;color:var(--soft);margin:0 0 14px;min-height:1.4em}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:22px;padding:clamp(20px,4vw,34px)}
+.qn{font-weight:800;color:var(--red);font-size:15px}
+.card h2{font-size:clamp(32px,5vw,44px);margin:6px 0 6px}
+.sub{color:var(--soft);margin:0 0 16px}
+.chips{display:flex;flex-wrap:wrap;gap:10px;margin:18px 0 6px}
+.chip{min-height:48px;padding:10px 18px;border-radius:16px;border:2px solid var(--line);background:var(--bg);color:var(--ink);font-weight:600;text-align:left;transition:transform .12s}
+.chip:hover{border-color:var(--pine)}
+.chip[aria-pressed=true]{background:var(--red);border-color:var(--red);color:#fff;transform:rotate(-1.5deg)}
+.field{width:100%;font:inherit;font-size:18px;padding:14px 16px;border-radius:14px;border:2px solid var(--line);background:var(--bg);color:var(--ink);margin-top:14px}
+textarea.field{min-height:120px;resize:vertical}
+.range{display:flex;align-items:center;gap:18px;margin-top:20px;flex-wrap:wrap}
+.range input{flex:1 1 220px;accent-color:var(--red);height:44px}
+.big{font-family:"Mountains of Christmas",Georgia,serif;font-size:clamp(48px,9vw,72px);line-height:1;color:var(--red);white-space:nowrap}
+.nav{display:flex;justify-content:space-between;gap:12px;margin-top:26px;flex-wrap:wrap}
+.btn{min-height:48px;padding:10px 22px;border-radius:999px;border:2px solid var(--pine);background:transparent;color:var(--ink);font-weight:800}
+.btn.go{background:var(--pine);color:#fff}
+:root[data-theme=dark] .btn{border-color:#6fbf98}
+:root[data-theme=dark] .btn.go{background:#1f7a52;border-color:#1f7a52}
+.btn:disabled{opacity:.35;cursor:default}
+.hint{color:var(--red);font-size:15px;margin-top:10px;min-height:1.3em}
+.done{text-align:center}
+.done h2{font-size:clamp(36px,6vw,52px)}
+.done .nav{justify-content:center}
+</style>
+<main>
+<div class="wrap">
+  <p class="status" id="status">Warming up the sleigh…</p>
+  <section id="quiz"><div class="card" id="card"></div></section>
+
+<style>
+.plan h2{font-size:clamp(34px,5.5vw,48px)}
+.sample{font-size:14px;color:var(--soft);margin:6px 0 0}
+.verdicts{display:grid;grid-template-columns:repeat(auto-fit,minmax(13em,1fr));gap:12px;margin:12px 0 26px}
+.dayh{font-size:28px;margin-top:22px;color:var(--red)}
+.plan h2.sec{font-size:clamp(30px,4.5vw,40px);margin:26px 0 4px}
+.v{background:var(--pine);color:#fff;border-radius:18px;padding:16px 18px}
+:root[data-theme=dark] .v{background:#123d2b}
+.v .k{font-size:14px;color:#cfe6d9}
+.v .a{font-family:"Mountains of Christmas",Georgia,serif;font-size:30px;line-height:1.1;margin-top:4px}
+.v .n{font-size:14px;color:var(--gold);font-weight:800}
+.blk{border-top:2px dashed var(--line);padding:20px 0}
+.blk h3{font-size:30px;margin-bottom:12px}
+.row{display:grid;grid-template-columns:minmax(0,11em) minmax(0,1fr) 2.2em;gap:12px;align-items:center;margin:8px 0;font-size:16px}
+.bar{height:22px;border-radius:999px;background:var(--panel);overflow:hidden}
+.bar b{display:block;height:100%;border-radius:999px;background:var(--line)}
+.row.lead .bar b{background:var(--red)}
+.row.lead .lbl{font-weight:800}
+.num{text-align:right;font-variant-numeric:tabular-nums;font-weight:800}
+.people{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+.people li{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:12px 16px;display:flex;justify-content:space-between;gap:12px;align-items:flex-start}
+.people .who{font-weight:800;color:var(--red)}
+.x{border:0;background:transparent;color:var(--soft);font-size:14px;min-height:44px;padding:0 8px;text-decoration:underline}
+@media(max-width:600px){.row{grid-template-columns:minmax(0,1fr) 2.2em}.row .bar{grid-column:1/-1;grid-row:2}}
+</style>
+  <section id="plan" class="plan" hidden></section>
+</div>
+</main>
+
+<script type="module">
+import {initializeApp} from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js';
+import {getFirestore,collection,doc,setDoc,deleteDoc,onSnapshot} from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js';
+import {getAuth,signInAnonymously} from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js';
+
+// Paste your Firebase web app config here (Firebase console > Project settings > Your apps).
+const FIREBASE_CONFIG={
+  apiKey:"PASTE_API_KEY",
+  authDomain:"PASTE_PROJECT_ID.firebaseapp.com",
+  projectId:"PASTE_PROJECT_ID",
+  storageBucket:"PASTE_PROJECT_ID.appspot.com",
+  messagingSenderId:"PASTE_SENDER_ID",
+  appId:"PASTE_APP_ID"
+};
+{
+const Q=[
+ {id:'name',type:'text',q:'First things first. What should the elves call you?',sub:'Your real name, or your elf name if you have one.',ph:'Aunt Jingles'},
+ {id:'eveWhere',day:'eve',type:'one',other:1,q:'Christmas Eve: where should we gather?',sub:'Last year was at the Bakers\'.',opts:["The Bakers' again","Parents' house","Somewhere new"]},
+ {id:'cocktail',day:'eve',type:'many',q:'Cocktail hour: what kind of bar?',sub:'Pick as many as you like.',opts:['A signature holiday cocktail','Everyone brings a bottle to share','Hot cocoa and mulled wine','Good mocktails too','Wine and beer, keep it simple']},
+ {id:'activity',day:'eve',type:'many',other:1,q:'Christmas Eve activity: what sounds fun?',sub:'Last year\'s was a hit. Pick all you would happily do.',opts:['Ugly sweater contest','Gingerbread house showdown','Holiday trivia','White elephant swap','Games night','Drive to see the lights','Repeat last year\'s activity']},
+ {id:'eveDinner',day:'eve',type:'one',other:1,q:'Christmas Eve dinner: what are we eating?',opts:['Classic roast dinner','Italian feast','Seafood night','Potluck, everyone brings a dish','Appetizers all night']},
+ {id:'dayWhere',day:'day',type:'one',other:1,q:'Christmas Day: where is brunch?',sub:'Last year was at our parents\' house.',opts:["Parents' house again","The Bakers'","Somewhere new"]},
+ {id:'brunchTime',day:'day',type:'one',q:'What time should brunch start?',opts:['Early birds, 9 am','Around 10:30','Noon, let us sleep in']},
+ {id:'brunch',day:'day',type:'many',other:1,q:'Brunch menu: what has to be on the table?',sub:'Pick your must-haves.',opts:['Egg casserole','Pancakes or waffles','Cinnamon rolls','Bagels and lox','Bacon and sausage','Mimosa and Bloody Mary bar','Fruit and yogurt']},
+ {id:'presents',day:'day',type:'one',q:'How should present opening go?',opts:['One at a time, everyone watches','Free-for-all wrapping paper chaos','Stockings first, then gifts','Secret Santa only','Gifts for the kids only']},
+ {id:'budget',day:'day',type:'range',q:'What per-gift budget feels right?',sub:'Slide the sleigh. No judgment from the reindeer.',min:10,max:150,step:5},
+ {id:'bring',type:'text',q:'What can you bring or help with?',sub:'A dish, drinks, setup, cleanup, or hosting.',ph:'Mimosas and dish duty'},
+ {id:'wish',type:'area',q:'What one thing would make this Christmas perfect?',sub:'Also the spot for food needs, timing conflicts, or anything the planners should know.',ph:'Everyone off their phones during dinner'}
+];
+const COLORS=['#d62839','#f4b41a','#2fb36d','#3a8ee6','#f06aa7'];
+const SAMPLE=[
+ {name:'Grandma Ruth',eveWhere:"The Bakers' again",cocktail:['Hot cocoa and mulled wine'],activity:['Gingerbread house showdown'],eveDinner:'Classic roast dinner',dayWhere:"Parents' house again",brunchTime:'Around 10:30',brunch:['Cinnamon rolls','Egg casserole'],presents:'One at a time, everyone watches',budget:30,bring:'Pies, plural',wish:'A family photo where everyone is looking.'},
+ {name:'Uncle Mike',eveWhere:"The Bakers' again",cocktail:['A signature holiday cocktail','Everyone brings a bottle to share'],activity:['Holiday trivia','Ugly sweater contest'],eveDinner:'Seafood night',dayWhere:"Parents' house again",brunchTime:'Noon, let us sleep in',brunch:['Bacon and sausage','Mimosa and Bloody Mary bar'],presents:'Free-for-all wrapping paper chaos',budget:25,bring:'The good cheese',wish:'A trivia rematch.'},
+ {name:'Jess',eveWhere:'Somewhere new',eveWhere_o:'Rent a cabin?',cocktail:['Good mocktails too'],activity:['Ugly sweater contest','Drive to see the lights'],eveDinner:'Italian feast',dayWhere:"Parents' house again",brunchTime:'Around 10:30',brunch:['Bagels and lox','Fruit and yogurt'],presents:'Stockings first, then gifts',budget:50,bring:'Setup and decorations',wish:'A vegetarian main or two, please.'}
+];
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let A={budget:40},step=0,R=[],db=null,uid=null,owner=false,done=false,mine=false;
+const DK='xmas-draft-2';
+try{const d=JSON.parse(localStorage.getItem(DK)||'null');if(d)A=Object.assign(A,d)}catch(e){}
+const saveDraft=()=>{try{localStorage.setItem(DK,JSON.stringify(A))}catch(e){}};
+const has=q=>{const v=A[q.id];if(q.type==='range')return v!=null;if(q.other&&String(A[q.id+'_o']||'').trim())return true;if(Array.isArray(v))return v.length>0;return !!String(v||'').trim()};
+const DAY={eve:'Christmas Eve',day:'Christmas Day'};
+const status=t=>{$('#status').textContent=t};
+
+function renderQuiz(){
+  const c=$('#card');
+  if(done){
+    c.className='card done';
+    c.innerHTML=`<h2>Your answers are on the sleigh!</h2><p class="sub">${db?'The family plan updates as everyone chimes in.':'They are saved in this browser for now.'}</p><div class="nav"><button class="btn" id="edit">Change my answers</button><button class="btn go" id="toplan">See the family plan</button></div>`;
+    drawLights();return;
+  }
+  c.className='card';
+  const q=Q[step];let body='';
+  if(q.type==='text')body=`<input class="field" id="f-${q.id}" placeholder="${esc(q.ph)}" value="${esc(A[q.id]||'')}" maxlength="80">`;
+  else if(q.type==='area')body=`<textarea class="field" id="f-${q.id}" placeholder="${esc(q.ph)}" maxlength="500">${esc(A[q.id]||'')}</textarea>`;
+  else if(q.type==='range')body=`<div class="range"><input type="range" id="f-${q.id}" min="${q.min}" max="${q.max}" step="${q.step}" value="${A[q.id]??40}" aria-label="Budget in dollars"><span class="big" id="bv">$${A[q.id]??40}</span></div>`;
+  else{const sel=[].concat(A[q.id]||[]);body=`<div class="chips">${q.opts.map(o=>`<button class="chip" data-o="${esc(o)}" aria-pressed="${sel.includes(o)}">${esc(o)}</button>`).join('')}</div>`;
+    if(q.other)body+=`<input class="field" id="o-${q.id}" placeholder="Got another idea? Write it in" value="${esc(A[q.id+'_o']||'')}" maxlength="120" aria-label="Other idea">`}
+  const last=step===Q.length-1;
+  c.innerHTML=`<div class="qn">${q.day?esc(DAY[q.day])+' · ':''}Question ${step+1} of ${Q.length}</div><h2>${esc(q.q)}</h2>${q.sub?`<p class="sub">${esc(q.sub)}</p>`:''}${body}<div class="hint" id="hint"></div><div class="nav"><button class="btn" id="back" ${step?'':'disabled'}>Back</button><button class="btn go" id="next">${last?'Send to the North Pole':(has(q)||q.id==='name'?'Next':'Skip')}</button></div>`;
+  drawLights();
+}
+function nextLabel(){const q=Q[step],b=$('#next');if(b&&step<Q.length-1)b.textContent=has(q)||q.id==='name'?'Next':'Skip'}
+
+$('#card').addEventListener('click',async e=>{
+  const t=e.target.closest('button');if(!t)return;
+  const q=Q[step];
+  if(t.classList.contains('chip')){
+    const o=t.dataset.o;
+    if(q.type==='one'){A[q.id]=A[q.id]===o?'':o;t.parentNode.querySelectorAll('.chip').forEach(b=>b.setAttribute('aria-pressed',b.dataset.o===A[q.id]))}
+    else{const s=new Set(A[q.id]||[]);s.has(o)?s.delete(o):s.add(o);A[q.id]=[...s];t.setAttribute('aria-pressed',s.has(o))}
+    saveDraft();nextLabel();drawLights();return;
+  }
+  if(t.id==='back'){step--;renderQuiz();return}
+  if(t.id==='next'){
+    if(!has(Q[0])){step=0;renderQuiz();$('#hint').textContent='The elves need a name to put on your answers.';return}
+    if(step<Q.length-1){step++;renderQuiz();const f=$('.field');if(f)f.focus();return}
+    await submit();return;
+  }
+  if(t.id==='edit'){done=false;step=0;renderQuiz();return}
+  if(t.id==='toplan'){location.hash='plan';return}
+});
+$('#card').addEventListener('input',e=>{
+  const q=Q[step];
+  if(e.target.id==='o-'+q.id){A[q.id+'_o']=e.target.value;saveDraft();nextLabel();drawLights();return}
+  if(!e.target.id||e.target.id!=='f-'+q.id)return;
+  A[q.id]=q.type==='range'?+e.target.value:e.target.value;
+  if(q.type==='range')$('#bv').textContent='$'+A[q.id];
+  saveDraft();nextLabel();drawLights();
+});
+$('#card').addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.tagName==='INPUT'&&e.target.type==='text'){e.preventDefault();$('#next').click()}});
+
+async function submit(){
+  const b=$('#next');b.disabled=true;b.textContent='Loading the sleigh…';
+  if(!db||!uid){done=true;renderQuiz();status('Saved in this browser only. The family plan is not connected yet.');return}
+  const rec={};Q.forEach(q=>{rec[q.id]=A[q.id]??(q.type==='many'?[]:'');if(q.other)rec[q.id+'_o']=String(A[q.id+'_o']||'').trim()});rec.at=Date.now();
+  try{await db.doc('responses/'+uid).set(rec);mine=true;done=true;renderQuiz();status('Your answers are in. Thanks for helping plan!')}
+  catch(err){b.disabled=false;b.textContent='Try again';$('#hint').textContent='The sleigh hit some turbulence. Try again in a moment.'}
+}
+
+function drawLights(){
+  const s=$('#lsvg'),W=s.clientWidth||600,H=s.clientHeight||96,N=Q.length;
+  const swags=W<520?2:3,y=x=>12+26*Math.sin(Math.PI*((x/W*swags)%1));
+  let wire='M0 '+y(0);for(let x=4;x<=W;x+=4)wire+=' L'+x+' '+y(x).toFixed(1);
+  const inPlan=!$('#plan').hidden;
+  const lit=i=>inPlan?true:done||has(Q[i]);
+  let bulbs='';
+  for(let i=0;i<N;i++){
+    const x=W*(i+.5)/N,yy=y(x),c=COLORS[i%COLORS.length],on=lit(i),cur=!inPlan&&!done&&i===step,rot=(i%2?8:-8);
+    bulbs+=`<g transform="translate(${x.toFixed(1)} ${yy.toFixed(1)}) rotate(${rot})">${on?`<ellipse cx="0" cy="26" rx="18" ry="22" fill="${c}" opacity=".28"/>`:''}<rect x="-5" y="0" width="10" height="9" rx="2" fill="#1d2b24"/><path d="M0 9 C-10 12 -11 26 0 36 C11 26 10 12 0 9Z" fill="${on?c:'#3c5a4b'}" stroke="${cur?'#fff':'none'}" stroke-width="2.5"/><ellipse cx="-3" cy="18" rx="2.2" ry="5" fill="#fff" opacity="${on?.6:.15}"/></g>`;
+  }
+  s.innerHTML=`<path d="${wire}" fill="none" stroke="#1d2b24" stroke-width="3"/>${bulbs}`;
+}
+const lro=new ResizeObserver(drawLights);lro.observe($('#lsvg'));
+
+function tally(id,opts,rows){
+  const n={};opts.forEach(o=>n[o]=0);
+  rows.forEach(r=>[].concat(r[id]||[]).forEach(v=>{if(v in n)n[v]++}));
+  return opts.map(o=>[o,n[o]]).sort((a,b)=>b[1]-a[1]);
+}
+function bars(t){const m=Math.max(1,...t.map(x=>x[1]));return t.map(([o,c],i)=>`<div class="row ${i===0&&c>0?'lead':''}"><span class="lbl">${esc(o)}</span><span class="bar"><b style="width:${(c/m*100).toFixed(0)}%"></b></span><span class="num">${c}</span></div>`).join('')}
+const leader=t=>{if(!t[0][1])return 'No votes yet';const top=t.filter(x=>x[1]===t[0][1]);return top.length===1?top[0][0]:top.length>3?`${top.length}-way tie`:'Tie: '+top.map(x=>x[0]).join(' / ')};
+
+function renderPlan(){
+  const real=R.length>0,rows=real?R:SAMPLE,P=$('#plan');
+  const q=id=>Q.find(x=>x.id===id);
+  const T={};Q.filter(x=>x.opts).forEach(x=>T[x.id]=tally(x.id,x.opts,rows));
+  const others=id=>rows.filter(r=>String(r[id+'_o']||'').trim()).map(r=>`<li><span><span class="who">${esc(r.name||'Someone')}</span> suggests: ${esc(r[id+'_o'])}</span></li>`).join('');
+  const blk=(id,title)=>{const o=q(id).other?others(id):'';return `<div class="blk"><h3>${esc(title)}</h3>${bars(T[id])}${o?`<ul class="people" style="margin-top:12px">${o}</ul>`:''}</div>`};
+  const b=rows.map(r=>+r.budget).filter(x=>x>0).sort((a,c)=>a-c);
+  const med=b.length?(b.length%2?b[(b.length-1)/2]:Math.round((b[b.length/2-1]+b[b.length/2])/2)):null;
+  const vt=(k,id)=>[k,leader(T[id]),T[id][0][1]];
+  const VE=[vt('Eve host','eveWhere'),vt('Eve dinner','eveDinner'),vt('Eve activity','activity'),vt('Cocktail hour','cocktail')];
+  const VD=[vt('Brunch host','dayWhere'),vt('Brunch starts','brunchTime'),vt('Presents','presents'),['Per-gift budget',med!=null?'$'+med:'TBD',b.length?`range $${b[0]} to $${b[b.length-1]}`:'']];
+  const vcards=V=>`<div class="verdicts">${V.map(([k,a,n])=>`<div class="v"><div class="k">${esc(k)}</div><div class="a">${esc(a)}</div><div class="n">${typeof n==='number'?`${n} vote${n===1?'':'s'}`:esc(n)}</div></div>`).join('')}</div>`;
+  P.innerHTML=`<h2>${real?`The plan so far`:'What the plan will look like'}</h2>
+  <p class="sample">${real?`${rows.length} ${rows.length===1?'person has':'people have'} weighed in. Leaders update live.`:'Sample answers from a made-up family, shown until your first family member answers.'}</p>
+  <h3 class="dayh">Christmas Eve: cocktails, activity, dinner</h3>${vcards(VE)}
+  <h3 class="dayh">Christmas Day: brunch and presents</h3>${vcards(VD)}
+  <h2 class="sec">Christmas Eve votes</h2>
+  ${blk('eveWhere','Where we gather')}${blk('cocktail','Cocktail hour')}${blk('activity','The activity')}${blk('eveDinner','Dinner')}
+  <h2 class="sec">Christmas Day votes</h2>
+  ${blk('dayWhere','Where brunch happens')}${blk('brunchTime','Start time')}${blk('brunch','Brunch must-haves')}${blk('presents','Present opening')}
+  <div class="blk"><h3>Who is bringing what</h3><ul class="people">${rows.map((r,i)=>`<li><span><span class="who">${esc(r.name||'Someone')}</span>: ${esc(r.bring||'Just their sparkling self')}</span>${real&&owner?`<button class="x" data-del="${esc(r._id)}">Remove</button>`:''}</li>`).join('')}</ul></div>
+  <div class="blk"><h3>Wishes and notes for the planners</h3><ul class="people">${rows.filter(r=>String(r.wish||'').trim()).map(r=>`<li><span><span class="who">${esc(r.name||'Someone')}</span>: ${esc(r.wish)}</span></li>`).join('')||'<li>No wishes yet.</li>'}</ul></div>`;
+  $('#count').textContent=real?`(${R.length})`:'';
+}
+$('#plan').addEventListener('click',async e=>{
+  const t=e.target.closest('[data-del]');if(!t||!db)return;
+  if(t.dataset.armed!=='1'){t.dataset.armed='1';t.textContent='Tap again to remove';return}
+  try{await db.doc('responses/'+t.dataset.del).delete()}catch(err){status('Could not remove that one. Try again.')}
+});
+
+function route(){
+  const plan=location.hash==='#plan';
+  $('#quiz').hidden=plan;$('#plan').hidden=!plan;
+  $('#t-quiz').setAttribute('aria-selected',!plan);$('#t-plan').setAttribute('aria-selected',plan);
+  if(plan)renderPlan();else renderQuiz();
+  drawLights();
+}
+$('#t-quiz').addEventListener('click',()=>{history.replaceState(null,'',location.pathname+location.search);route()});
+$('#t-plan').addEventListener('click',()=>{location.hash='plan'});
+window.addEventListener('hashchange',route);
+
+const sn=$('#snow');let seed=7;const rnd=()=>(seed=seed*16807%2147483647)/2147483647;
+sn.innerHTML=Array.from({length:40},()=>{const sz=2+rnd()*5;return `<i style="left:${(rnd()*100).toFixed(1)}%;width:${sz.toFixed(1)}px;height:${sz.toFixed(1)}px;animation-duration:${(6+rnd()*8).toFixed(1)}s;animation-delay:-${(rnd()*12).toFixed(1)}s"></i>`}).join('');
+
+route();
+status('');
+
+(async()=>{
+  if(FIREBASE_CONFIG.apiKey.startsWith('PASTE')){status('Setup needed: paste your Firebase config into index.html. Answers are kept in this browser for now.');return}
+  const timer=setTimeout(()=>status('Still reaching the North Pole. Your answers are kept in this browser meanwhile.'),10000);
+  try{
+    const app=initializeApp(FIREBASE_CONFIG),fs=getFirestore(app),auth=getAuth(app);
+    uid=(await signInAnonymously(auth)).user.uid;
+    db={doc:p=>({set:d=>setDoc(doc(fs,p),d),delete:()=>deleteDoc(doc(fs,p))}),collection:p=>({onSnapshot:(n,e)=>onSnapshot(collection(fs,p),{includeMetadataChanges:false},n,e)})};
+    let first=true;
+    db.collection('responses').onSnapshot(snap=>{
+      if(!snap.metadata.fromCache){clearTimeout(timer);if($('#status').textContent.startsWith('Still'))status('')}
+      R=snap.docs.map(d=>Object.assign({_id:d.id},d.data()));
+      const me=R.find(r=>r._id===uid);
+      if(first&&me){mine=true;let draft=null;try{draft=localStorage.getItem(DK)}catch(e){}
+        if(!draft){Q.forEach(q=>{if(me[q.id]!=null)A[q.id]=me[q.id];if(q.other&&me[q.id+'_o'])A[q.id+'_o']=me[q.id+'_o']})}
+        if(!$('#quiz').hidden&&!done){done=true;renderQuiz();status('Welcome back. Your answers are already in, and you can change them anytime.')}}
+      first=false;
+      if(!$('#plan').hidden)renderPlan();else $('#count').textContent=R.length?`(${R.length})`:'';
+    },err=>{clearTimeout(timer);console.error(err);status('Could not load the family answers right now.')});
+  }catch(e){clearTimeout(timer);console.error(e);status('Could not connect to the family plan. Your answers are kept in this browser.')}
+})();
+}
+</script>
+</body>
+</html>

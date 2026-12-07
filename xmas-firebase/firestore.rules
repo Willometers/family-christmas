@@ -1,0 +1,14 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Everyone with the link can read the plan.
+    // Each visitor can only create or change their own answers.
+    match /responses/{uid} {
+      allow read: if request.auth != null;
+      allow create, update: if request.auth != null
+        && request.auth.uid == uid
+        && request.resource.data.size() < 40;
+      allow delete: if false; // remove answers from the Firebase console
+    }
+  }
+}
