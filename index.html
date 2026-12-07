@@ -2,10 +2,31 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Family Christmas Planner</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0f4a33">
+<meta name="description" content="Cast your votes for Christmas Eve and Christmas Day. Takes 2 minutes.">
+<meta property="og:title" content="201 Family Christmas">
+<meta property="og:description" content="Cast your votes for Christmas Eve and Christmas Day. Takes 2 minutes.">
+<meta property="og:image" content="https://willometers.github.io/family-christmas/preview.png">
+<meta property="og:url" content="https://willometers.github.io/family-christmas/">
+<meta property="og:type" content="website">
+<link rel="icon" href="apple-touch-icon.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png"><title>Family Christmas Planner</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Mountains+of+Christmas:wght@700&family=Nunito:wght@400;600;800&display=swap" rel="stylesheet">
+@media(max-width:600px){
+  .top{padding-top:16px}
+  .top h1{font-size:34px}
+  .top p{font-size:15px;margin:6px 0 12px}
+  .lights{height:72px;margin-top:4px}
+  .card{padding:18px;border-radius:18px}
+  .card h2{font-size:28px}
+  .chip{flex:1 1 100%}
+  .nav{position:sticky;bottom:0;z-index:3;background:var(--panel);margin:18px -18px -18px;padding:12px 18px calc(12px + env(safe-area-inset-bottom));border-top:1px solid var(--line);border-radius:0 0 18px 18px}
+  .nav .btn{flex:1}
+  .v .a{font-size:24px}
+  .blk h3{font-size:24px}
+}
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#ffffff,#0a1712);--ink:light-dark(#14231c,#eef4ef);--soft:light-dark(#5b6b62,#a9bdb1);--pine:#0f4a33;--red:#d62839;--gold:#f4b41a;--panel:light-dark(#f3f7f4,#13251d);--line:light-dark(#d5e1d9,#24392f)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
@@ -193,7 +214,7 @@ $('#card').addEventListener('click',async e=>{
   if(t.id==='back'){step--;renderQuiz();return}
   if(t.id==='next'){
     if(!has(Q[0])){step=0;renderQuiz();$('#hint').textContent='The elves need a name to put on your answers.';return}
-    if(step<Q.length-1){step++;renderQuiz();const f=$('.field');if(f)f.focus();return}
+    if(step<Q.length-1){step++;renderQuiz();$('#card').scrollIntoView({block:'start',behavior:'smooth'});return}
     await submit();return;
   }
   if(t.id==='edit'){done=false;step=0;renderQuiz();return}
@@ -296,7 +317,7 @@ status('');
       const me=R.find(r=>r._id===uid);
       if(first&&me){
         let draft=null;try{draft=localStorage.getItem(DK)}catch(e){}
-        if(!draft)Q.forEach(q=>{if(me[q.id]!=null)A[q.id]=me[q.id];if(q.other&&me[q.id+'_o'])A[q.id+'_o']=me[q.id+'_o']});
+        if(!draft)Q.forEach(q=>{if(me[q.id]!=null)A[q.id]=fzme[q.id];if(q.other&&me[q.id+'_o'])A[q.id+'_o']=me[q.id+'_o']});
         if(!$('#quiz').hidden&&!done){done=true;renderQuiz();status('Welcome back. Your answers are already in, and you can change them anytime.')}
       }
       first=false;
