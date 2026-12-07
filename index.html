@@ -139,7 +139,7 @@ const Q=[
  {id:'activity',day:'eve',type:'many',other:1,q:'Christmas Eve activity: what sounds fun?',sub:'Last year\'s was a (s)hit(show).',opts:['Appetizer emblematic of a holiday movie','Holiday trivia','White elephant swap','Board games night','Repeat last year\'s activity']},
  {id:'eveDinner',day:'eve',type:'one',other:1,q:'Christmas Eve dinner: what are we eating?',opts:['Sunday dinner','Italian feast','Seafood night','Potluck, everyone brings a dish','Appetizers all night']},
  {id:'dayWhere',day:'day',type:'one',other:1,q:'Christmas Day',opts:["Parents' house","The Bakers'","Somewhere new"]},
- {id:'brunchTime',day:'day',type:'one',q:'What time should brunch start?',opts:['9 am','10:30','Noon']},
+ {id:'brunchTime',day:'day',type:'one',other:1,q:'What time should brunch start?',opts:['9 am','10:30','Noon']},
  {id:'brunch',day:'day',type:'many',other:1,q:'Brunch menu: what has to be on the table?',opts:['Quiche','Pancakes','Cinnamon rolls','Monkey Bread','Bagels and lox','Bacon and sausage','Mimosa and Bloody Mary bar','Fruit and yogurt']},
 ];
 const COLORS=['#d62839','#f4b41a','#2fb36d','#3a8ee6','#f06aa7'];
@@ -255,7 +255,7 @@ function renderPlan(){
   <h2 class="sec">Christmas Eve votes</h2>
   ${blk('eveWhere','Where we gather')}${blk('cocktail','Cocktail hour')}${blk('activity','The activity')}${blk('eveDinner','Dinner')}
   <h2 class="sec">Christmas Day votes</h2>
-  ${blk('dayWhere','Where brunch happens')}${blk('brunchTime','Start time')}${blk('brunch','Brunch must-haves')}
+  ${blk('dayWhere','Where brunch happens')}${blk('brunchTime','Start time')}${blk('brunch','Brunch must-haves')}}
   <div class="blk"><h3>Who is bringing what</h3><ul class="people">${rows.map((r,i)=>`<li><span><span class="who">${esc(r.name||'Someone')}</span>: ${esc(r.bring||'Just their sparkling self')}</span>${real&&owner?`<button class="x" data-del="${esc(r._id)}">Remove</button>`:''}</li>`).join('')}</ul></div>
   <div class="blk"><h3>Wishes and notes for the planners</h3><ul class="people">${rows.filter(r=>String(r.wish||'').trim()).map(r=>`<li><span><span class="who">${esc(r.name||'Someone')}</span>: ${esc(r.wish)}</span></li>`).join('')||'<li>No wishes yet.</li>'}</ul></div>`;
   $('#count').textContent=real?`(${R.length})`:'';
