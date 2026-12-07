@@ -252,15 +252,13 @@ function renderPlan(){
   P.innerHTML=`<h2>${real?`The plan so far`:'What the plan will look like'}</h2>
   <p class="sample">${real?`${rows.length} ${rows.length===1?'person has':'people have'} weighed in. Leaders update live.`:'Sample answers from a made-up family, shown until your first family member answers.'}</p>
   <h3 class="dayh">Christmas Eve: cocktails, activity, dinner</h3>${vcards(VE)}
-  <h3 class="dayh">Christmas Day: brunch and presents</h3>${vcards(VD)}
+  <h3 class="dayh">Christmas Day: brunch</h3>${vcards(VD)}
   <h2 class="sec">Christmas Eve votes</h2>
   ${blk('eveWhere','Where we gather')}${blk('cocktail','Cocktail hour')}${blk('activity','The activity')}${blk('eveDinner','Dinner')}
   <h2 class="sec">Christmas Day votes</h2>
-  ${blk('dayWhere','Where brunch happens')}${blk('brunchTime','Start time')}${blk('brunch','Brunch must-haves')}}
+  ${blk('dayWhere','Where brunch happens')}${blk('brunchTime','Start time')}${blk('brunch','Brunch must-haves')}
   <div class="blk"><h3>Who is bringing what</h3><ul class="people">${rows.map((r,i)=>`<li><span><span class="who">${esc(r.name||'Someone')}</span>: ${esc(r.bring||'Just their sparkling self')}</span>${real&&owner?`<button class="x" data-del="${esc(r._id)}">Remove</button>`:''}</li>`).join('')}</ul></div>
-  <div class="blk"><h3>Wishes and notes for the planners</h3><ul class="people">${rows.filter(r=>String(r.wish||'').trim()).map(r=>`<li><span><span class="who">${esc(r.name||'Someone')}</span>: ${esc(r.wish)}</span></li>`).join('')||'<li>No wishes yet.</li>'}</ul></div>`;
-  $('#count').textContent=real?`(${R.length})`:'';
-}
+  <div class="blk"><h3>Who has answered</h3><ul class="people">${rows.map(r=>`<li><span class="who">${esc(r.name||'Someone')}</span>${real&&owner?`<button class="x" data-del="${esc(r._id)}">Remove</button>`:''}</li>`).join('')}</ul></div>`;}
 $('#plan').addEventListener('click',async e=>{
   const t=e.target.closest('[data-del]');if(!t||!db)return;
   if(t.dataset.armed!=='1'){t.dataset.armed='1';t.textContent='Tap again to remove';return}
