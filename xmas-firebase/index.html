@@ -141,7 +141,6 @@ const Q=[
  {id:'dayWhere',day:'day',type:'one',other:1,q:'Christmas Day',opts:["Parents' house","The Bakers'","Somewhere new"]},
  {id:'brunchTime',day:'day',type:'one',q:'What time should brunch start?',opts:['9 am','10:30','Noon']},
  {id:'brunch',day:'day',type:'many',other:1,q:'Brunch menu: what has to be on the table?',opts:['Quiche','Pancakes','Cinnamon rolls','Monkey Bread','Bagels and lox','Bacon and sausage','Mimosa and Bloody Mary bar','Fruit and yogurt']},
- {id:'wish',type:'area',q:'What one thing would make this Christmas perfect?',sub:'Also the spot for food needs, timing conflicts, or anything the planners should know.',ph:'Everyone off their phones during dinner'}
 ];
 const COLORS=['#d62839','#f4b41a','#2fb36d','#3a8ee6','#f06aa7'];
 const SAMPLE=[
@@ -149,15 +148,15 @@ const SAMPLE=[
  {name:'Uncle Mike',eveWhere:"The Bakers' again",cocktail:['A signature holiday cocktail','Everyone brings a bottle to share'],activity:['Holiday trivia','Ugly sweater contest'],eveDinner:'Seafood night',dayWhere:"Parents' house again",brunchTime:'Noon, let us sleep in',brunch:['Bacon and sausage','Mimosa and Bloody Mary bar'],presents:'Free-for-all wrapping paper chaos',budget:25,bring:'The good cheese',wish:'A trivia rematch.'},
  {name:'Jess',eveWhere:'Somewhere new',eveWhere_o:'Rent a cabin?',cocktail:['Good mocktails too'],activity:['Ugly sweater contest','Drive to see the lights'],eveDinner:'Italian feast',dayWhere:"Parents' house again",brunchTime:'Around 10:30',brunch:['Bagels and lox','Fruit and yogurt'],presents:'Stockings first, then gifts',budget:50,bring:'Setup and decorations',wish:'A vegetarian main or two, please.'}
 ];
-const $=s=>document.querySelector(s);
-const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-let A={budget:40},step=0,R=[],db=null,uid=null,owner=false,done=false,mine=false;
-const DK='xmas-draft-2';
-try{const d=JSON.parse(localStorage.getItem(DK)||'null');if(d)A=Object.assign(A,d)}catch(e){}
-const saveDraft=()=>{try{localStorage.setItem(DK,JSON.stringify(A))}catch(e){}};
-const has=q=>{const v=A[q.id];if(q.type==='range')return v!=null;if(q.other&&String(A[q.id+'_o']||'').trim())return true;if(Array.isArray(v))return v.length>0;return !!String(v||'').trim()};
-const DAY={eve:'Christmas Eve',day:'Christmas Day'};
-const status=t=>{$('#status').textContent=t};
+// const $=s=>document.querySelector(s);
+// const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+// let A={budget:40},step=0,R=[],db=null,uid=null,owner=false,done=false,mine=false;
+// const DK='xmas-draft-2';
+// try{const d=JSON.parse(localStorage.getItem(DK)||'null');if(d)A=Object.assign(A,d)}catch(e){}
+// const saveDraft=()=>{try{localStorage.setItem(DK,JSON.stringify(A))}catch(e){}};
+// const has=q=>{const v=A[q.id];if(q.type==='range')return v!=null;if(q.other&&String(A[q.id+'_o']||'').trim())return true;if(Array.isArray(v))return v.length>0;return !!String(v||'').trim()};
+// const DAY={eve:'Christmas Eve',day:'Christmas Day'};
+// const status=t=>{$('#status').textContent=t};
 
 function renderQuiz(){
   const c=$('#card');
