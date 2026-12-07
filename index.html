@@ -235,8 +235,7 @@ function tally(id,opts,rows){
   rows.forEach(r=>[].concat(r[id]||[]).forEach(v=>{if(v in n)n[v]++}));
   return opts.map(o=>[o,n[o]]).sort((a,b)=>b[1]-a[1]);
 }
-function bars(t){const m=Math.max(1,...t.map(x=>x[1]));return t.map(([o,c])=>`<div class="row ${c>0&&c===t[0][1]?'lead':''}"><span class="lbl">${esc(o)}</span><span class="bar"><b style="width:${(c/m*100).toFixed(0)}%"></b></span><span class="num">${c}</span></div>`).join('')}
-function renderPlan(){
+const leader=t=>{if(!t[0][1])return 'No votes yet';const top=t.filter(x=>x[1]===t[0][1]);return top.length===1?top[0][0]:top.length>3?`${top.length}-way tie`:'Tie: '+top.map(x=>x[0]).join(' / ')};function renderPlan(){
   const real=R.length>0,rows=real?R:SAMPLE,P=$('#plan');
   const q=id=>Q.find(x=>x.id===id);
   const T={};Q.filter(x=>x.opts).forEach(x=>T[x.id]=tally(x.id,x.opts,rows));
